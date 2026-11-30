@@ -54,6 +54,14 @@ class Settings(BaseSettings):
     # Webhook secret for Pix
     PIX_WEBHOOK_SECRET: str = ""
 
+    # Email (SMTP)
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    SMTP_FROM_NAME: str = "Clou"
+
     model_config = {"case_sensitive": True, "extra": "ignore"}
 
 
