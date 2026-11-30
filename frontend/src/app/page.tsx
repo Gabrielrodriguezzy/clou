@@ -159,7 +159,89 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Serviços */}
+            {/* Captura de Email — Lead Magnet */}
+            <section className="max-w-4xl mx-auto px-4 mb-20">
+              <div className="surface-elevated relative overflow-hidden p-8 sm:p-12">
+                <div className="relative">
+                  <span className="badge-amber text-xs mb-4 inline-block">🎯 Grátis</span>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#f7f8f8] mb-3">
+                    Guia Grátis: Como Crescer no Instagram em 2026
+                  </h2>
+                  <p className="text-[#8a8f98] mb-6 max-w-lg mx-auto">
+                    Estratégias reais que funcionam com o algoritmo atual. Baixe o guia completo e comece a crescer hoje.
+                  </p>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const form = e.target as HTMLFormElement;
+                      const name = (form.querySelector('[name="lead-name"]') as HTMLInputElement).value;
+                      const email = (form.querySelector('[name="lead-email"]') as HTMLInputElement).value;
+                      const statusEl = form.querySelector('[data-lead-status]') as HTMLElement;
+                      const btn = form.querySelector('[data-lead-btn]') as HTMLButtonElement;
+                      statusEl.innerText = "";
+                      btn.disabled = true;
+                      btn.innerText = "Enviando...";
+                      try {
+                        const res = await fetch(
+                          `${process.env.NEXT_PUBLIC_API_URL}/leads`,
+                          {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ name, email, origin: "guia-instagram-2026" }),
+                          }
+                        );
+                        if (res.ok) {
+                          statusEl.className = "text-emerald-400 text-xs mt-3";
+                          statusEl.innerText = "✅ Guia enviado no seu email! Verifique sua caixa de entrada.";
+                          form.querySelector('input')?.remove();
+                          // Limpar campos após 50ms
+                          setTimeout(() => {
+                            (form.querySelector('[name="lead-name"]') as HTMLInputElement).value = "";
+                            (form.querySelector('[name="lead-email"]') as HTMLInputElement).value = "";
+                          }, 50);
+                        } else {
+                          statusEl.className = "text-amber-400 text-xs mt-3";
+                          statusEl.innerText = "Email já cadastrado! Obrigado :)";
+                        }
+                      } catch {
+                        statusEl.className = "text-red-400 text-xs mt-3";
+                        statusEl.innerText = "Erro ao enviar. Tente novamente.";
+                      }
+                      btn.disabled = false;
+                      btn.innerText = "Quero receber o guia grátis";
+                    }}
+                    className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto"
+                  >
+                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        name="lead-name"
+                        placeholder="Seu nome"
+                        required
+                        className="w-full px-3 py-2.5 rounded-lg bg-[#191a1b] text-sm text-[#f7f8f8] border border-slate-700/50 placeholder-slate-600 focus:outline-none focus:border-[#5e6ad2]/50 transition-colors"
+                      />
+                      <input
+                        type="email"
+                        name="lead-email"
+                        placeholder="seu@email.com"
+                        required
+                        className="w-full px-3 py-2.5 rounded-lg bg-[#191a1b] text-sm text-[#f7f8f8] border border-slate-700/50 placeholder-slate-600 focus:outline-none focus:border-[#5e6ad2]/50 transition-colors"
+                      />
+                    </div>
+                    <button
+                      data-lead-btn
+                      type="submit"
+                      className="btn-accent text-sm !py-2.5 !px-6 shrink-0 whitespace-nowrap"
+                    >
+                      Quero receber o guia grátis
+                    </button>
+                    <p data-lead-status className="text-xs mt-3"></p>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            {/* Serviços */}
       <section id="servicos" className="max-w-7xl mx-auto px-4 mb-20">
         <div className="text-center mb-10">
           <h2 className="text-2xl sm:text-3xl font-bold text-[#f7f8f8] mb-3">
