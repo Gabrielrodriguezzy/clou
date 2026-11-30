@@ -4,6 +4,7 @@ import "./globals.css";
 import JsonLd from "@/components/JsonLd";
 import ThemeProvider from "@/components/ThemeProvider";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 // ─── Site URL (hardcoded — não usar env var pra não quebrar canonical) ───
 const siteUrl = "https://cloustore.online";
@@ -82,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <GoogleAnalytics />
           <JsonLd data={organizationSchema} />
+          <WhatsAppButton />
           {children}
         </ThemeProvider>
       </body>
