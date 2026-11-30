@@ -1,11 +1,10 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 from datetime import datetime
-from typing import Optional
 
 
 class LeadCreate(BaseModel):
     name: str
-    email: EmailStr
+    email: str  # validação no frontend
     origin: str = "homepage"
 
 
