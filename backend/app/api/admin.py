@@ -322,21 +322,25 @@ async def create_service(
     admin: User = Depends(get_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
-    svc = Service(
-        name=data.name,
-        price=data.price,
-        min_amount=data.min_amount,
-        max_amount=data.max_amount,
-        platform_id=data.platform_id,
-        category_id=data.category_id,
-        description=data.description,
-        avg_time=data.avg_time if data.avg_time else "0-24h",
-        status=ServiceStatus.ACTIVE,
-    )
-    db.add(svc)
-    await db.flush()
-    await db.refresh(svc)
-    return {"id": svc.id, "name": svc.name, "status": "created"}
+    import re, logging
+    logger = logging.getLogger(__name__)
+    try:
+        slug = re.sub(r'[^a-z0-9-]', '', data.name.lower().replace(' ', '-'))[:190]
+        svc = Service(
+            name=data.name, price=data.price,
+            min_amount=data.min_amount, max_amount=data.max_amount,
+            platform_id=data.platform_id, category_id=data.category_id,
+            description=data.description,
+            avg_time=data.avg_time if data.avg_time else "0-24h",
+            slug=slug, status=ServiceStatus.ACTIVE,
+        )
+        db.add(svc)
+        await db.flush()
+        await db.refresh(svc)
+        return {"id": svc.id, "name": svc.name, "status": "created"}
+    except Exception as e:
+        logger.error(f"create_service error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Erro: {str(e)}")
 
 
 # ─── Provedores ──────────────────────────────────────────────────────
