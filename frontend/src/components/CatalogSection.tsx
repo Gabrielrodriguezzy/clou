@@ -378,4 +378,4 @@ export default function CatalogSection() {
       </div>
     </section>
   );
-}
+}// force rebuild sáb,  5 de dez de 2026 16:14:25
