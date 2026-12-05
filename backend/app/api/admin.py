@@ -10,6 +10,8 @@ from app.core.security_ext import AuditLogger
 from app.models.user import User, UserRole
 from app.models.order import Order, OrderStatus
 from app.models.service import Service, ServiceStatus
+from app.models.provider import Provider
+from app.models.provider_service import ProviderService
 from app.models.coupon import Coupon
 from app.models.referral import Referral, ReferralStatus
 from app.models.partner_payout import PartnerPayout
@@ -303,6 +305,118 @@ async def update_service(
         "status": service.status.value if hasattr(service.status, "value") else str(service.status),
     }
 
+
+# ─── Provedores ──────────────────────────────────────────────────────
+
+class ProviderCreate(BaseModel):
+    name: str
+    api_url: str
+    api_key: str
+    priority: int = 0
+
+class ProviderServiceCreate(BaseModel):
+    provider_id: int
+    service_id: int
+    provider_service_id: str
+    provider_price: float
+
+@router.get("/providers")
+async def list_providers(
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Provider).order_by(Provider.priority))
+    providers = result.scalars().all()
+    return [
+        {
+            "id": p.id, "name": p.name, "api_url": p.api_url,
+            "api_key": p.api_key[:8] + "..." if p.api_key else "",
+            "is_active": p.is_active, "priority": p.priority,
+        }
+        for p in providers
+    ]
+
+@router.post("/providers")
+async def create_provider(
+    data: ProviderCreate,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    from app.core.security_ext import encrypt_secret
+    from app.core.config import settings
+    encrypted = encrypt_secret(data.api_key, settings.SECRET_KEY)
+    provider = Provider(
+        name=data.name,
+        api_url=data.api_url,
+        api_key=encrypted,
+        is_active=True,
+        priority=data.priority,
+    )
+    db.add(provider)
+    await db.flush()
+    await db.refresh(provider)
+    return {"id": provider.id, "name": provider.name, "status": "created"}
+
+@router.get("/provider-services")
+async def list_provider_services(
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(ProviderService))
+    pss = result.scalars().all()
+    return [
+        {
+            "id": ps.id, "provider_id": ps.provider_id,
+            "service_id": ps.service_id,
+            "provider_service_id": ps.provider_service_id,
+            "provider_price": ps.provider_price,
+            "is_active": ps.is_active,
+        }
+        for ps in pss
+    ]
+
+@router.post("/provider-services")
+async def create_provider_service(
+    data: ProviderServiceCreate,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    ps = ProviderService(
+        provider_id=data.provider_id,
+        service_id=data.service_id,
+        provider_service_id=data.provider_service_id,
+        provider_price=data.provider_price,
+        is_active=True,
+    )
+    db.add(ps)
+    await db.flush()
+    await db.refresh(ps)
+    return {"id": ps.id, "status": "created"}
+
+@router.delete("/provider-services/reset")
+async def reset_provider_services(
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Deleta TODOS os provider_services para começar do zero."""
+    from sqlalchemy import delete
+    await db.execute(delete(ProviderService))
+    await db.commit()
+    return {"status": "ok", "message": "Todos os provider_services foram removidos"}
+
+@router.delete("/provider-services/{ps_id}")
+async def delete_provider_service(
+    ps_id: int,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(ProviderService).where(ProviderService.id == ps_id))
+    ps = result.scalar_one_or_none()
+    if not ps:
+        raise HTTPException(status_code=404, detail="ProviderService nao encontrado")
+    await db.delete(ps)
+    await db.commit()
+    return {"status": "deleted", "id": ps_id}
 
 # ─── Parceiros (Grupos de Divulgação) ────────────────────────────────
 
