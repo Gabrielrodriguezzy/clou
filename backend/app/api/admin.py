@@ -334,6 +334,7 @@ async def create_service(
         description=data.description,
         avg_time=data.avg_time if data.avg_time else "0-24h",
         slug=slug,
+        status=ServiceStatus.ACTIVE,
     )
     db.add(svc)
     await db.flush()
