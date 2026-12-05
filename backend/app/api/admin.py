@@ -322,16 +322,19 @@ async def create_service(
     admin: User = Depends(get_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
+    import re
+    slug = re.sub(r'[^a-z0-9-]', '', data.name.lower().replace(' ', '-'))[:190]
     svc = Service(
-            name=data.name,
-            price=data.price,
-            min_amount=data.min_amount,
-            max_amount=data.max_amount,
-            platform_id=data.platform_id,
-            category_id=data.category_id,
-            description=data.description,
-            avg_time=data.avg_time if data.avg_time else "0-24h",
-        )
+        name=data.name,
+        price=data.price,
+        min_amount=data.min_amount,
+        max_amount=data.max_amount,
+        platform_id=data.platform_id,
+        category_id=data.category_id,
+        description=data.description,
+        avg_time=data.avg_time if data.avg_time else "0-24h",
+        slug=slug,
+    )
     db.add(svc)
     await db.flush()
     await db.refresh(svc)
