@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import CatalogSection from "@/components/CatalogSection";
 import Testimonials from "@/components/Testimonials";
@@ -239,10 +239,8 @@ export default function Home() {
               </div>
             </section>
 
-            {/* Serviços — Catálogo em Cascata */}
-                  <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin" /></div>}>
-                    <CatalogSection />
-                  </Suspense>
+            {/* Servicos — Catalogo em Cascata */}
+                  <CatalogSection />
 
       {/* Diferenciais */}
       <div className="lazy-section">
