@@ -85,6 +85,15 @@ class ServiceAdminUpdate(BaseModel):
     status: Optional[str] = None
     avg_time: Optional[str] = None
 
+class ServiceCreate(BaseModel):
+    name: str
+    price: float
+    min_amount: int = 1
+    max_amount: int = 100000
+    platform_id: int = 1
+    category_id: int = 1
+    description: str = ""
+
 
 # ─── Endpoints ──────────────────────────────────────────────────────
 
@@ -304,6 +313,27 @@ async def update_service(
         "price": service.price,
         "status": service.status.value if hasattr(service.status, "value") else str(service.status),
     }
+
+
+@router.post("/services")
+async def create_service(
+    data: ServiceCreate,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    svc = Service(
+        name=data.name,
+        price=data.price,
+        min_amount=data.min_amount,
+        max_amount=data.max_amount,
+        platform_id=data.platform_id,
+        category_id=data.category_id,
+        description=data.description,
+    )
+    db.add(svc)
+    await db.flush()
+    await db.refresh(svc)
+    return {"id": svc.id, "name": svc.name, "status": "created"}
 
 
 # ─── Provedores ──────────────────────────────────────────────────────
