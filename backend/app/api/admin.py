@@ -322,8 +322,6 @@ async def create_service(
     admin: User = Depends(get_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
-    import re
-    slug = re.sub(r'[^a-z0-9-]', '', data.name.lower().replace(' ', '-'))[:190]
     svc = Service(
         name=data.name,
         price=data.price,
@@ -333,7 +331,6 @@ async def create_service(
         category_id=data.category_id,
         description=data.description,
         avg_time=data.avg_time if data.avg_time else "0-24h",
-        slug=slug,
         status=ServiceStatus.ACTIVE,
     )
     db.add(svc)
