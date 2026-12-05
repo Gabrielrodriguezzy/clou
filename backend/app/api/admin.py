@@ -91,8 +91,9 @@ class ServiceCreate(BaseModel):
     min_amount: int = 1
     max_amount: int = 100000
     platform_id: int = 1
-    category_id: int = 1
+    category_id: Optional[int] = None
     description: str = ""
+    avg_time: str = ""
 
 
 # ─── Endpoints ──────────────────────────────────────────────────────
@@ -322,14 +323,15 @@ async def create_service(
     db: AsyncSession = Depends(get_db),
 ):
     svc = Service(
-        name=data.name,
-        price=data.price,
-        min_amount=data.min_amount,
-        max_amount=data.max_amount,
-        platform_id=data.platform_id,
-        category_id=data.category_id,
-        description=data.description,
-    )
+            name=data.name,
+            price=data.price,
+            min_amount=data.min_amount,
+            max_amount=data.max_amount,
+            platform_id=data.platform_id,
+            category_id=data.category_id,
+            description=data.description,
+            avg_time=data.avg_time if data.avg_time else "0-24h",
+        )
     db.add(svc)
     await db.flush()
     await db.refresh(svc)
