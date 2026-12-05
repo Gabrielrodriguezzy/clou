@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Header from "@/components/Header";
-import ServiceCard from "@/components/ServiceCard";
-import PlatformFilter from "@/components/PlatformFilter";
+import CatalogSection from "@/components/CatalogSection";
 import Testimonials from "@/components/Testimonials";
 import Diferenciais from "@/components/Diferenciais";
 import { api, StatsResponse } from "@/lib/api";
-import { SkeletonServiceGrid } from "@/components/Skeletons";
 
 interface Platform {
   id: number;
@@ -241,44 +239,10 @@ export default function Home() {
               </div>
             </section>
 
-            {/* Serviços */}
-      <section id="servicos" className="max-w-7xl mx-auto px-4 mb-20">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#f7f8f8] mb-3">
-            Nossos Serviços
-          </h2>
-          <p className="text-[#8a8f98] max-w-xl mx-auto">
-            Clique na plataforma e veja o que temos
-          </p>
-        </div>
-
-        <PlatformFilter
-          platforms={platforms}
-          active={activePlatform}
-          onChange={setActivePlatform}
-        />
-
-        {loading ? (
-          <SkeletonServiceGrid count={8} />
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-8">
-            {filtered.length === 0 && (
-              <div className="col-span-full text-center py-12 text-slate-600">
-                <p className="text-sm">Nenhum serviço encontrado para esta plataforma.</p>
-              </div>
-            )}
-            {filtered.map((s, i) => (
-              <div
-                key={s.id}
-                style={{ animationDelay: `${(i % 8) * 80}ms` }}
-                className="animate-fade-in-up"
-              >
-                <ServiceCard service={s} />
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+            {/* Serviços — Catálogo em Cascata */}
+                  <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin" /></div>}>
+                    <CatalogSection />
+                  </Suspense>
 
       {/* Diferenciais */}
       <div className="lazy-section">
