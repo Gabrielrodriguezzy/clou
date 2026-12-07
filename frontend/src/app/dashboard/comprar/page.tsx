@@ -4,9 +4,19 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { SkeletonServiceGrid } from "@/components/Skeletons";
 import { api, Service, Platform } from "@/lib/api";
+import { getServiceContent } from "@/data/service-content";
 import BuyModal from "@/components/BuyModal";
 
 // ─── Helpers de inferência ───────────────────────────────────────────
+
+/** Sanitiza descrição para exibição ao cliente */
+function cleanDescription(slug: string, apiDesc: string | null): string | null {
+  const sc = getServiceContent(slug);
+  if (sc?.description) return sc.description;
+  if (!apiDesc) return null;
+  if (apiDesc.includes("ID ProvedorOficial") || apiDesc.includes("ProvedorOficial")) return null;
+  return apiDesc;
+}
 
 function inferQueda(svc: Service): string {
   const desc = (svc.description || "").toLowerCase();
@@ -361,12 +371,16 @@ export default function ComprarPage() {
                 </div>
 
                 {/* Description */}
-                {selectedServiceData.description && (
-                  <div className="mb-6">
-                    <span className="text-[10px] text-slate-500 uppercase tracking-wider mb-1 block">📋 Descrição</span>
-                    <p className="text-xs text-slate-400 leading-relaxed">{selectedServiceData.description}</p>
-                  </div>
-                )}
+                {(() => {
+                  const desc = cleanDescription((selectedServiceData as any).slug || "", selectedServiceData.description);
+                  if (!desc) return null;
+                  return (
+                    <div className="mb-6">
+                      <span className="text-[10px] text-slate-500 uppercase tracking-wider mb-1 block">📋 Descrição</span>
+                      <p className="text-xs text-slate-400 leading-relaxed">{desc}</p>
+                    </div>
+                  );
+                })()}
 
                 {/* CTA — abre o modal de compra */}
                 <button

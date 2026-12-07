@@ -1,6 +1,22 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { getServiceContent } from "@/data/service-content";
+
+/** Sanitiza descrição para exibição ao cliente */
+function cleanDescription(slug: string, apiDesc: string | null): string | null {
+  // Prioriza descrição rica do service-content.ts
+  const sc = getServiceContent(slug);
+  if (sc?.description) return sc.description;
+
+  // Se não tem API description, não mostra nada
+  if (!apiDesc) return null;
+
+  // Filtra descrições que vazam dados internos do provedor
+  if (apiDesc.includes("ID ProvedorOficial") || apiDesc.includes("ProvedorOficial")) return null;
+
+  return apiDesc;
+}
 
 interface Platform {
   id: number;
@@ -453,16 +469,18 @@ export default function CatalogSection() {
               </div>
 
               {/* Description */}
-              {selectedServiceData.description && (
-                <div className="mb-6">
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wider mb-1 block">
-                    📋 Descrição
-                  </span>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    {selectedServiceData.description}
-                  </p>
-                </div>
-              )}
+              {(() => {
+                const desc = cleanDescription(selectedServiceData.slug || "", selectedServiceData.description);
+                if (!desc) return null;
+                return (
+                  <div className="mb-6">
+                    <span className="text-[10px] text-slate-500 uppercase tracking-wider mb-1 block">
+                      📋 Descrição
+                    </span>
+                    <p className="text-xs text-slate-400 leading-relaxed">{desc}</p>
+                  </div>
+                );
+              })()}
 
               {/* CTA */}
               <a
