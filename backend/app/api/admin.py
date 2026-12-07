@@ -12,6 +12,7 @@ from app.models.order import Order, OrderStatus
 from app.models.service import Service, ServiceStatus
 from app.models.provider import Provider
 from app.models.provider_service import ProviderService
+from app.models.category import Category
 from app.models.coupon import Coupon
 from app.models.referral import Referral, ReferralStatus
 from app.models.partner_payout import PartnerPayout
@@ -454,6 +455,51 @@ async def delete_provider_service(
     await db.delete(ps)
     await db.commit()
     return {"status": "deleted", "id": ps_id}
+
+# ─── Categorias ──────────────────────────────────────────────────────
+
+class CategoryCreate(BaseModel):
+    name: str
+    slug: str
+    platform_id: int = 7
+    sort_order: int = 0
+
+class ServiceRecategorize(BaseModel):
+    service_id: int
+    category_id: int
+
+@router.post("/categories")
+async def create_category(
+    data: CategoryCreate,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(Category).where(Category.slug == data.slug, Category.platform_id == data.platform_id)
+    )
+    existing = result.scalar_one_or_none()
+    if existing:
+        return {"id": existing.id, "name": existing.name, "status": "already_exists"}
+    cat = Category(name=data.name, slug=data.slug, platform_id=data.platform_id, sort_order=data.sort_order)
+    db.add(cat)
+    await db.flush()
+    await db.refresh(cat)
+    return {"id": cat.id, "name": cat.name, "status": "created"}
+
+@router.patch("/services/{service_id}/category")
+async def update_service_category(
+    service_id: int,
+    data: ServiceRecategorize,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Service).where(Service.id == service_id))
+    svc = result.scalar_one_or_none()
+    if not svc:
+        raise HTTPException(status_code=404, detail="Servico nao encontrado")
+    svc.category_id = data.category_id
+    await db.flush()
+    return {"id": svc.id, "name": svc.name, "category_id": svc.category_id, "status": "updated"}
 
 # ─── Parceiros (Grupos de Divulgação) ────────────────────────────────
 
