@@ -137,9 +137,10 @@ export default function CatalogSection() {
 
   // Fetch data
   useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_API_URL || "/api";
     Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/platforms`).then((r) => r.json()),
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/services`).then((r) => r.json()),
+      fetch(`${base}/platforms`).then((r) => r.json()),
+      fetch(`${base}/services`).then((r) => r.json()),
     ])
       .then(([p, s]) => {
         setPlatforms(p);

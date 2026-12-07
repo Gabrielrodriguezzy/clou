@@ -81,9 +81,10 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_API_URL || "/api";
     Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/platforms`).then((r) => r.json()),
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/services`).then((r) => r.json()),
+      fetch(`${base}/platforms`).then((r) => r.json()),
+      fetch(`${base}/services`).then((r) => r.json()),
       api.get<StatsResponse>("/stats").catch(() => null),
     ])
       .then(([p, s, st]) => {
@@ -181,7 +182,7 @@ export default function Home() {
                       btn.innerText = "Enviando...";
                       try {
                         const res = await fetch(
-                          `${process.env.NEXT_PUBLIC_API_URL}/leads`,
+                          `${process.env.NEXT_PUBLIC_API_URL || "/api"}/leads`,
                           {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },

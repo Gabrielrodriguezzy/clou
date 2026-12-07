@@ -19,6 +19,16 @@ const nextConfig = {
   compress: true,
   generateEtags: true,
 
+  // ─── Proxy de API ──────────────────────────────────────────────
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "https://clou-backend.onrender.com/api/:path*",
+      },
+    ];
+  },
+
   // ─── Imagens ────────────────────────────────────────────────────
   images: {
     formats: ["image/avif", "image/webp"],
