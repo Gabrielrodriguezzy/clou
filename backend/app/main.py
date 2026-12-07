@@ -49,7 +49,7 @@ if settings.ENVIRONMENT == "production":
     SECURITY_HEADERS["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
     SECURITY_HEADERS["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-eval'; "
+        "script-src 'self'; "
         "style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data: https:; "
         "font-src 'self' data:; "
@@ -103,6 +103,15 @@ RATE_LIMIT_CONFIG = {
     "/api/auth/register": {"max": 10, "window": 60},
     "/api/auth/refresh": {"max": 10, "window": 60},
     "/api/auth/change-password": {"max": 5, "window": 60},
+    # Admin endpoints
+    "/api/admin/users": {"max": 30, "window": 60},
+    "/api/admin/orders": {"max": 30, "window": 60},
+    "/api/admin/services": {"max": 20, "window": 60},
+    "/api/admin/partners": {"max": 20, "window": 60},
+    "/api/admin/providers": {"max": 10, "window": 60},
+    "/api/admin/coupons": {"max": 10, "window": 60},
+    "/api/debug/smm": {"max": 5, "window": 60},
+    "/api/worker/run": {"max": 3, "window": 60},
 }
 
 
