@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 
 interface Platform {
   id: number;
@@ -42,18 +41,18 @@ const PLATFORM_ICONS: Record<string, { emoji: string; color: string }> = {
 };
 
 export default function CatalogSection() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters
-  const platformSlug = searchParams.get("platform") || "";
+  // Filters — parse URL params manually to avoid Suspense boundary requirement
+  const initialSlug = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("platform") || ""
+    : "";
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [selectedService, setSelectedService] = useState<number | null>(null);
+  const [platformSlug, setPlatformSlug] = useState(initialSlug);
 
   // Fetch data
   useEffect(() => {
@@ -135,12 +134,16 @@ export default function CatalogSection() {
       setSelectedCategory(null);
       setSelectedService(null);
       setSearch("");
-      const params = new URLSearchParams(searchParams.toString());
-      if (slug) params.set("platform", slug);
-      else params.delete("platform");
-      router.push(`?${params.toString()}`, { scroll: false });
+      setPlatformSlug(slug);
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        if (slug) params.set("platform", slug);
+        else params.delete("platform");
+        const newUrl = `${window.location.pathname}?${params.toString()}`;
+        window.history.pushState({}, "", newUrl);
+      }
     },
-    [router, searchParams]
+    []
   );
 
   return (
