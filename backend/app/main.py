@@ -7,14 +7,33 @@ from pathlib import Path
 import time
 import logging
 import asyncio
+import os
 
 from app.core.config import settings
-from app.core.database import init_db
+from sqlalchemy import text
+from app.core.database import init_db, async_session_factory
 from app.core.security_ext import rate_limiter, AuditLogger
+from app.core.security import decode_access_token
+
 from app.api import auth, services, orders, deposits, admin, coupons, referrals, partners, leads
 from app.workers.order_worker import OrderWorker
 
 logger = logging.getLogger(__name__)
+
+# ─── Sentry (monitoramento de erros) ──────────────────────────────────
+import sentry_sdk
+
+sentry_dsn = os.environ.get("SENTRY_DSN")
+if sentry_dsn:
+    sentry_sdk.init(
+        dsn=sentry_dsn,
+        enable_tracing=True,
+        traces_sample_rate=0.5,
+        environment=settings.ENVIRONMENT,
+        # Incluir stack traces em logs
+        attach_stacktrace=True,
+    )
+    logger.info("Sentry SDK initialized (DSN: %s...)", sentry_dsn[:20])
 
 # ─── Security Headers Middleware ──────────────────────────────────────
 
@@ -66,10 +85,15 @@ async def lifespan(app: FastAPI):
         worker_task.cancel()
 
 
+# Desabilitar docs em produção (segurança)
+_docs_enabled = settings.ENVIRONMENT != "production"
 app = FastAPI(
     title=settings.APP_NAME,
     version="0.1.0",
     lifespan=lifespan,
+    docs_url="/docs" if _docs_enabled else None,
+    redoc_url="/redoc" if _docs_enabled else None,
+    openapi_url="/openapi.json" if _docs_enabled else None,
 )
 
 # ─── Rate Limiter Middleware ────────────────────────────────────────────
@@ -101,15 +125,25 @@ async def rate_limit_middleware(request: Request, call_next):
     response = await call_next(request)
     return response
 
-# ─── CORS (configurável) ──────────────────────────────────────────────
-# allow all origins during development/transição; será restrito depois
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# ─── CORS (restrito em produção) ──────────────────────────────────────
+# Em produção, apenas origens da lista CORS_ORIGINS; em dev, permite tudo
+if settings.ENVIRONMENT == "production":
+    allowed = [h.strip() for h in settings.CORS_ORIGINS.split(",") if h.strip()]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed,
+        allow_credentials=False,  # False quando origins específicas + sem wildcard
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
+    )
+else:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 # ─── Trusted Host ─────────────────────────────────────────────────────
 if settings.ENVIRONMENT == "production":
@@ -192,17 +226,50 @@ async def privacidade():
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "app": settings.APP_NAME, "version": "0.1.0"}
+    """Health check com diagnóstico de dependências."""
+    db_ok = False
+    try:
+        async with async_session_factory() as session:
+            await session.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception as e:
+        logger.warning(f"Health check — DB failed: {e}")
+
+    return {
+        "status": "ok" if db_ok else "degraded",
+        "app": settings.APP_NAME,
+        "version": "0.1.0",
+        "environment": settings.ENVIRONMENT,
+        "checks": {
+            "database": "healthy" if db_ok else "unreachable",
+        },
+    }
 
 
 @app.get("/health")
 async def health_simple():
+    """Health check simples (para load balancers / Render)."""
     return {"status": "ok"}
 
 
 @app.get("/api/debug/smm")
-async def debug_smm():
+async def debug_smm(request: Request):
     """Testa conexão com a SmmOficial e retorna diagnóstico."""
+    # Proteger em produção: apenas admin ou localhost
+    if settings.ENVIRONMENT == "production":
+        ip = request.client.host if request.client else "unknown"
+        forwarded = request.headers.get("X-Forwarded-For")
+        if forwarded:
+            ip = forwarded.split(",")[0].strip()
+        if ip not in ("127.0.0.1", "::1", "localhost"):
+            from fastapi import HTTPException
+            auth = request.headers.get("Authorization", "")
+            if not auth.startswith("Bearer "):
+                raise HTTPException(status_code=401, detail="Autenticação necessaria")
+            token = auth.split(" ")[1]
+            payload = decode_access_token(token)
+            if not payload or payload.get("role") not in ("admin", "superadmin"):
+                raise HTTPException(status_code=403, detail="Apenas administradores")
     import httpx
     from sqlalchemy import select
     from app.core.database import async_session_factory
@@ -251,12 +318,28 @@ async def debug_smm():
 
 @app.get("/")
 async def root():
-    return {"message": "Clou API", "version": "0.1.0", "docs": "/docs"}
+    docs_path = "/docs" if _docs_enabled else "desabilitado em produção"
+    return {"message": "Clou API", "version": "0.1.0", "docs": docs_path}
 
 
 @app.post("/api/worker/run")
-async def run_worker():
+async def run_worker(request: Request):
     """Endpoint para executar o worker manualmente ou via cron"""
+    # Proteger em produção
+    if settings.ENVIRONMENT == "production":
+        ip = request.client.host if request.client else "unknown"
+        forwarded = request.headers.get("X-Forwarded-For")
+        if forwarded:
+            ip = forwarded.split(",")[0].strip()
+        if ip not in ("127.0.0.1", "::1", "localhost"):
+            from fastapi import HTTPException
+            auth = request.headers.get("Authorization", "")
+            if not auth.startswith("Bearer "):
+                raise HTTPException(status_code=401, detail="Autenticacao necessaria")
+            token = auth.split(" ")[1]
+            payload = decode_access_token(token)
+            if not payload or payload.get("role") not in ("admin", "superadmin"):
+                raise HTTPException(status_code=403, detail="Apenas administradores")
     worker = OrderWorker()
     result = await worker.run_once()
     return {"status": "ok", "result": result}
