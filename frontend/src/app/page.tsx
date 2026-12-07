@@ -121,20 +121,20 @@ export default function Home() {
                       <span className="badge-amber text-xs flex items-center gap-1">🔒 Compra Garantida</span>
                     </div>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 tracking-tight">
-            <span className="text-[#f7f8f8]">
-              Suas redes sociais
-            </span>
-            <br />
-            <span className="text-[#d0d6e0]">mais fortes, rápido</span>
-          </h1>
-          <p className="text-[#8a8f98] text-lg sm:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
-            Seguidores, curtidas e visualizações para Instagram, TikTok, YouTube e mais.
-            Pedido feito, pedido entregue — em horas, não dias.
-          </p>
-          <div className="flex items-center justify-center gap-4">
-            <a href="#servicos" className="btn-primary text-base !py-3 !px-8">
-              Ver Serviços
-            </a>
+                      <span className="text-[#f7f8f8]">
+                        Seu perfil não cresce?
+                      </span>
+                      <br />
+                      <span className="text-emerald-400">A gente resolve.</span>
+                    </h1>
+                    <p className="text-[#8a8f98] text-lg sm:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
+                      Seguidores, curtidas e visualizações para Instagram, TikTok, YouTube e mais.
+                      Pedido feito, pedido entregue — em horas, não dias.
+                    </p>
+                    <div className="flex items-center justify-center gap-4">
+                      <a href="#servicos" className="btn-primary text-base !py-3 !px-8">
+                        Ver Preços
+                      </a>
             <a href="#como-funciona" className="btn-secondary text-base !py-3 !px-8">
               Como Funciona
             </a>

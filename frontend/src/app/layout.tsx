@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import JsonLd from "@/components/JsonLd";
+import { faqSchema, productSchemas } from "@/components/JsonLd";
 import ThemeProvider from "@/components/ThemeProvider";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -84,6 +85,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <GoogleAnalytics />
           <JsonLd data={organizationSchema} />
+          <JsonLd data={faqSchema} />
+          {productSchemas.map((s, i) => <JsonLd key={i} data={s} />)}
           <WhatsAppButton />
           <CookieBanner />
           {children}
