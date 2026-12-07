@@ -83,7 +83,12 @@ async def list_services(
     if category_id:
         query = query.where(Service.category_id == category_id)
     result = await db.execute(query.order_by(Service.sort_order))
-    return result.scalars().all()
+    services = result.scalars().all()
+    # Sanitizar descricoes que vazam dados internos do provedor
+    for s in services:
+        if s.description and ("ID ProvedorOficial" in s.description or "ProvedorOficial" in s.description):
+            s.description = None
+    return services
 
 
 @router.get("/services/by-slug/{slug}", response_model=ServiceResponse)

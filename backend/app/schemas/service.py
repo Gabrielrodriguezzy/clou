@@ -44,6 +44,7 @@ class ServiceResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+
 class ServiceListResponse(BaseModel):
     platforms: List[PlatformResponse]
     services: List[ServiceResponse]
