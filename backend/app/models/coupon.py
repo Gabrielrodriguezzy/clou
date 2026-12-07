@@ -13,5 +13,6 @@ class Coupon(Base):
     max_uses = Column(Integer, default=0)  # 0 = ilimitado
     used_count = Column(Integer, default=0)
     is_active = Column(Boolean, default=True)
+    user_email = Column(String(255), nullable=True, index=True)  # exclusivo para um email
     expires_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

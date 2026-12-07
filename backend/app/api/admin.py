@@ -76,6 +76,7 @@ class CouponCreate(BaseModel):
     max_uses: int = 0
     min_amount: float = 0
     expires_in_days: Optional[int] = None
+    user_email: Optional[str] = None
 
 
 class ServiceAdminUpdate(BaseModel):
@@ -251,14 +252,15 @@ async def create_coupon(
         expires_at = datetime.now(timezone.utc).replace(hour=23, minute=59, second=59) + __import__("datetime").timedelta(days=data.expires_in_days)
 
     coupon = Coupon(
-        code=data.code.upper().strip(),
-        discount_percent=data.discount_percent,
-        max_uses=data.max_uses,
-        min_amount=data.min_amount,
-        expires_at=expires_at,
-        is_active=True,
-        used_count=0,
-    )
+            code=data.code.upper().strip(),
+            discount_percent=data.discount_percent,
+            max_uses=data.max_uses,
+            min_amount=data.min_amount,
+            expires_at=expires_at,
+            is_active=True,
+            used_count=0,
+            user_email=data.user_email,
+        )
     db.add(coupon)
     await db.flush()
     await db.refresh(coupon)

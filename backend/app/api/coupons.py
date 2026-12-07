@@ -41,6 +41,8 @@ async def validate_coupon(
         raise HTTPException(status_code=400, detail="Cupom inativo")
     if coupon.max_uses > 0 and coupon.used_count >= coupon.max_uses:
         raise HTTPException(status_code=400, detail="Cupom esgotado")
+    if coupon.user_email and coupon.user_email.lower() != current_user.email.lower():
+        raise HTTPException(status_code=400, detail="Cupom nao disponivel para este usuario")
     if coupon.expires_at and coupon.expires_at.replace(tzinfo=None) < datetime.now(timezone.utc).replace(tzinfo=None):
         raise HTTPException(status_code=400, detail="Cupom expirado")
     if data.amount < coupon.min_amount:
