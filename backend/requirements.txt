@@ -16,6 +16,7 @@ slowapi==0.1.10
 cryptography==42.0.0
 python-dotenv==1.0.1
 websockets==13.1
+sentry-sdk[fastapi]==3.0.2
 
 # Testing
 pytest==8.3.3
