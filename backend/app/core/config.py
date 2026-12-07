@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     # CORS - lista separada por vírgulas
-    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:8000"
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:8000,https://cloustore.online,https://frontend-gamma-five-sywrok6e29.vercel.app"
 
     # Rate limiting
     RATE_LIMIT_AUTH: str = "10/minute"       # login/register
