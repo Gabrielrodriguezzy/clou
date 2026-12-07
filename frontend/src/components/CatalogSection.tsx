@@ -40,6 +40,86 @@ const PLATFORM_ICONS: Record<string, { emoji: string; color: string }> = {
   telegram: { emoji: "✈️", color: "#0088CC" },
 };
 
+// ─── Heurísticas ──────────────────────────────────────────────────────
+
+function inferQueda(svc: ServiceItem): string {
+  const desc = (svc.description || "").toLowerCase();
+  const slug = svc.slug?.toLowerCase() || "";
+  const guarantee = (svc.guarantee || "").toLowerCase();
+  if (guarantee.includes("365") || slug.includes("hq") || slug.includes("qualidade")) return "Mínima";
+  if (guarantee.includes("30") || desc.includes("refill") || desc.includes("r30")) return "Baixa";
+  if (slug.includes("mundial") || slug.includes("barato") || slug.includes("free")) return "Alta";
+  if (svc.guarantee) return "Baixa";
+  return "Moderada";
+}
+
+function inferQualidade(svc: ServiceItem): string {
+  const slug = svc.slug?.toLowerCase() || "";
+  if (slug.includes("hq") || slug.includes("real") || slug.includes("autêntico")) return "Premium";
+  if (svc.guarantee) return "Com garantia";
+  return "Padrão";
+}
+
+function inferVelocidade(svc: ServiceItem): string {
+  const desc = (svc.description || "").toLowerCase();
+  const slug = svc.slug?.toLowerCase() || "";
+  if (slug.includes("instant") || slug.includes("ultrafast") || slug.includes("100k")) return "Instantânea";
+  if (desc.includes("rápido") || desc.includes("rapido") || desc.includes("⚡")) return "Rápida";
+  if (slug.includes("suggested") || slug.includes("vitalício")) return "Lenta";
+  return "Normal";
+}
+
+function fmtBRL(v: number): string {
+  return `R$ ${v.toFixed(2).replace(".", ",")}`;
+}
+
+// ─── Styled <select> ──────────────────────────────────────────────────
+
+function ClouSelect({
+  icon,
+  value,
+  options,
+  placeholder,
+  onChange,
+  disabled,
+}: {
+  icon: string;
+  value: string;
+  options: { value: string; label: string }[];
+  placeholder: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="relative flex-1 min-w-[140px]">
+      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none z-10">
+        {icon}
+      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        className="w-full appearance-none pl-9 pr-8 py-2.5 rounded-xl bg-[#191a1b] text-sm text-[#f7f8f8] border border-slate-700/50 focus:outline-none focus:border-[#5e6ad2]/50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+      >
+        <option value="" className="bg-[#191a1b] text-slate-500">
+          {placeholder}
+        </option>
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value} className="bg-[#191a1b]">
+            {opt.label}
+          </option>
+        ))}
+      </select>
+      <svg
+        className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none"
+        fill="none" stroke="currentColor" viewBox="0 0 24 24"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+      </svg>
+    </div>
+  );
+}
+
 export default function CatalogSection() {
   const [platforms, setPlatforms] = useState<Platform[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
@@ -52,7 +132,8 @@ export default function CatalogSection() {
   const [search, setSearch] = useState("");
   const [selectedService, setSelectedService] = useState<number | null>(null);
   const [platformSlug, setPlatformSlug] = useState(initialSlug);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState("");
+  const [activeServiceSelect, setActiveServiceSelect] = useState("");
 
   // Fetch data
   useEffect(() => {
@@ -114,30 +195,22 @@ export default function CatalogSection() {
     return services.find((s) => s.id === selectedService) || null;
   }, [selectedService, services]);
 
-  // Parse description for metadata
-  const parseMeta = useCallback((svc: ServiceItem) => {
-    const desc = svc.description || "";
-    const meta: Record<string, string> = {
-      inicio: svc.avg_time || "0-24h",
-      garantia: svc.guarantee || "30 dias",
-      velocidade: "",
-      qualidade: "",
-      queda: "",
-    };
-    // Try to extract from description
-    if (desc.includes("R30") || desc.includes("refill")) meta.qualidade = "Com garantia";
-    else meta.qualidade = "Padrão";
-    if (desc.includes("rapido") || desc.includes("Rápido") || desc.includes("⚡")) meta.velocidade = "Rápida";
-    else meta.velocidade = "Normal";
-    return meta;
-  }, []);
+  // Service options for the service select (depends on category + platform)
+  const serviceSelectOptions = useMemo(() => {
+    return filteredServices.map((s) => ({
+      value: String(s.id),
+      label: `${s.name} — ${fmtBRL(s.price)}/mil`,
+    }));
+  }, [filteredServices]);
 
-  // Handle platform change
+  // ── Handlers ────────────────────────────────────────────────────────
+
   const handlePlatformChange = useCallback(
     (slug: string) => {
       setSelectedService(null);
       setSearch("");
-      setActiveCategory(null);
+      setActiveCategory("");
+      setActiveServiceSelect("");
       setPlatformSlug(slug);
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
@@ -149,6 +222,22 @@ export default function CatalogSection() {
     },
     []
   );
+
+  const handleCategoryChange = useCallback((catName: string) => {
+    setActiveCategory(catName);
+    setSelectedService(null);
+    setActiveServiceSelect("");
+  }, []);
+
+  const handleServiceSelectChange = useCallback((val: string) => {
+    setActiveServiceSelect(val);
+    setSelectedService(val ? parseInt(val, 10) : null);
+  }, []);
+
+  const handleCardClick = useCallback((id: number | null) => {
+    setSelectedService(id);
+    setActiveServiceSelect(id ? String(id) : "");
+  }, []);
 
   return (
     <section id="servicos" className="max-w-7xl mx-auto px-4 mb-20">
@@ -189,7 +278,7 @@ export default function CatalogSection() {
                         border: `1px solid ${icon.color}44`,
                         boxShadow: `0 0 24px ${icon.color}15`,
                       }
-                    : { border: "1px solid transparent" }
+                    : { border: "1px transparent" }
                 }
               >
                 <span className="text-2xl">{icon.emoji}</span>
@@ -200,36 +289,9 @@ export default function CatalogSection() {
         </div>
       )}
 
-      {/* Sub-abas de categoria */}
-      {!loading && categories.length > 1 && (
-        <div className="flex flex-wrap gap-2 justify-center mb-6">
-          <button
-            onClick={() => { setActiveCategory(null); setSelectedService(null); }}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
-              !activeCategory
-                ? "bg-[#5e6ad2]/20 text-[#5e6ad2] border border-[#5e6ad2]/30"
-                : "text-slate-400 border border-slate-700/50 hover:border-slate-600"
-            }`}
-          >
-            Todos ({services.filter(s => s.platform_id === activePlatform?.id).length})
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.name}
-              onClick={() => { setActiveCategory(cat.name); setSelectedService(null); }}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
-                activeCategory === cat.name
-                  ? "bg-[#5e6ad2]/20 text-[#5e6ad2] border border-[#5e6ad2]/30"
-                  : "text-slate-400 border border-slate-700/50 hover:border-slate-600"
-              }`}
-            >
-              {cat.name} ({cat.count})
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Search + Filters Row */}
+      {/* ════════════════════════════════════════════════
+          Filters Row: Search + Category Select + Service Select
+          ════════════════════════════════════════════════ */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         {/* Search */}
         <div className="relative flex-1">
@@ -245,14 +307,36 @@ export default function CatalogSection() {
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
-              setSelectedService(null);
+              handleCardClick(null);
             }}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#191a1b] text-sm text-[#f7f8f8] border border-slate-700/50 placeholder-slate-600 focus:outline-none focus:border-[#5e6ad2]/50 transition-colors"
           />
         </div>
+
+        {/* Category Select — depends on platform */}
+        <ClouSelect
+          icon="📂"
+          value={activeCategory}
+          options={categories.map((c) => ({ value: c.name, label: `${c.name} (${c.count})` }))}
+          placeholder="Todas as categorias"
+          onChange={handleCategoryChange}
+          disabled={loading || !activePlatform}
+        />
+
+        {/* Service Select — depends on category + platform */}
+        <ClouSelect
+          icon="🔍"
+          value={activeServiceSelect}
+          options={serviceSelectOptions}
+          placeholder="Todos os serviços"
+          onChange={handleServiceSelectChange}
+          disabled={loading || !activePlatform}
+        />
       </div>
 
-      {/* Content: Service List + Description Panel */}
+      {/* ════════════════════════════════════════════════
+          Content: Service List + Description Panel
+          ════════════════════════════════════════════════ */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         {/* Service List */}
         <div className="lg:col-span-3">
@@ -273,7 +357,7 @@ export default function CatalogSection() {
                 return (
                   <button
                     key={s.id}
-                    onClick={() => setSelectedService(isSelected ? null : s.id)}
+                    onClick={() => handleCardClick(isSelected ? null : s.id)}
                     className={`text-left p-4 rounded-xl transition-all duration-200 ${
                       isSelected
                         ? "bg-[#5e6ad2]/10 border border-[#5e6ad2]/30"
@@ -294,7 +378,7 @@ export default function CatalogSection() {
                       <div className="text-right shrink-0">
                         <span className="text-xs text-slate-500 block">a partir de</span>
                         <span className="text-base font-bold text-white">
-                          R$ {s.price.toFixed(2).replace(".", ",")}
+                          {fmtBRL(s.price)}
                         </span>
                         <span className="text-[10px] text-slate-500">/mil</span>
                       </div>
@@ -321,7 +405,7 @@ export default function CatalogSection() {
                   {selectedServiceData.name}
                 </h3>
                 <button
-                  onClick={() => setSelectedService(null)}
+                  onClick={() => handleCardClick(null)}
                   className="text-slate-500 hover:text-slate-300 transition-colors"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -334,36 +418,38 @@ export default function CatalogSection() {
               <div className="mb-6 text-center">
                 <span className="text-xs text-slate-500 block">Preço por 1.000</span>
                 <span className="text-3xl font-bold text-white">
-                  R$ {selectedServiceData.price.toFixed(2).replace(".", ",")}
+                  {fmtBRL(selectedServiceData.price)}
                 </span>
               </div>
 
-              {/* Meta grid */}
-              {(() => {
-                const meta = parseMeta(selectedServiceData);
-                const items = [
-                  { label: "Início", value: meta.inicio, icon: "⏱" },
-                  { label: "Velocidade", value: meta.velocidade || "Normal", icon: "⚡" },
-                  { label: "Qualidade", value: meta.qualidade, icon: "💎" },
-                  { label: "Garantia", value: meta.garantia, icon: "🛡️" },
-                  { label: "Quantidade", value: `${selectedServiceData.min_amount} - ${selectedServiceData.max_amount}`, icon: "📦" },
-                  { label: "Estimativa", value: selectedServiceData.avg_time || "0-24h", icon: "📅" },
-                ];
-                return (
-                  <div className="grid grid-cols-2 gap-3 mb-6">
-                    {items.map((item) => (
-                      <div key={item.label} className="bg-[#191a1b]/50 rounded-lg p-3">
-                        <span className="text-[10px] text-slate-500 uppercase tracking-wider flex items-center gap-1 mb-1">
-                          {item.icon} {item.label}
-                        </span>
-                        <span className="text-sm text-[#f7f8f8] font-medium">
-                          {item.value}
-                        </span>
-                      </div>
-                    ))}
+              {/* Meta grid — 6 fields: início, velocidade, qualidade, garantia, queda, quantidade */}
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                {([
+                  { label: "Início", value: selectedServiceData.avg_time || "0-24h", icon: "⏱" },
+                  { label: "Velocidade", value: inferVelocidade(selectedServiceData), icon: "⚡" },
+                  { label: "Qualidade", value: inferQualidade(selectedServiceData), icon: "💎" },
+                  { label: "Garantia", value: selectedServiceData.guarantee || "30 dias", icon: "🛡️" },
+                  { label: "Queda", value: inferQueda(selectedServiceData), icon: "📉" },
+                  { label: "Quantidade", value: `${selectedServiceData.min_amount} — ${selectedServiceData.max_amount}`, icon: "📦" },
+                ] as const).map((item) => (
+                  <div key={item.label} className="bg-[#191a1b]/50 rounded-lg p-3">
+                    <span className="text-[10px] text-slate-500 uppercase tracking-wider flex items-center gap-1 mb-1">
+                      {item.icon} {item.label}
+                    </span>
+                    <span className="text-sm text-[#f7f8f8] font-medium">
+                      {item.value}
+                    </span>
                   </div>
-                );
-              })()}
+                ))}
+              </div>
+
+              {/* Aviso de estimativa */}
+              <div className="mb-5 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400/80 leading-relaxed flex items-start gap-2">
+                <span className="shrink-0 mt-0.5">⏱</span>
+                <span>
+                  A estimativa é baseada em pedidos recentes e pode variar conforme a demanda do provedor.
+                </span>
+              </div>
 
               {/* Description */}
               {selectedServiceData.description && (
@@ -389,7 +475,7 @@ export default function CatalogSection() {
             <div className="surface-card p-6 rounded-xl text-center">
               <div className="text-4xl mb-3">👆</div>
               <p className="text-sm text-slate-500">
-                Selecione um serviço ao lado para ver os detalhes
+                Selecione um serviço para ver os detalhes
               </p>
             </div>
           )}
@@ -397,4 +483,4 @@ export default function CatalogSection() {
       </div>
     </section>
   );
-}// force rebuild sáb,  5 de dez de 2026 16:14:25
+}
