@@ -50,9 +50,9 @@ export default function CatalogSection() {
     ? new URLSearchParams(window.location.search).get("platform") || ""
     : "";
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [selectedService, setSelectedService] = useState<number | null>(null);
   const [platformSlug, setPlatformSlug] = useState(initialSlug);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   // Fetch data
   useEffect(() => {
@@ -73,25 +73,29 @@ export default function CatalogSection() {
     return platforms.find((p) => p.slug === platformSlug) || null;
   }, [platformSlug, platforms]);
 
-  // Categories for active platform
+  // Categories for active platform (sub-abs)
   const categories = useMemo(() => {
     if (!activePlatform) return [];
-    const cats = new Map<number, Category>();
+    const cats = new Map<string, { name: string; count: number }>();
     services
       .filter((s) => s.platform_id === activePlatform.id)
       .forEach((s) => {
-        if (s.category) cats.set(s.category.id, s.category);
+        const catName = s.category?.name || "Outros";
+        if (!cats.has(catName)) {
+          cats.set(catName, { name: catName, count: 0 });
+        }
+        cats.get(catName)!.count++;
       });
     return Array.from(cats.values());
   }, [activePlatform, services]);
 
-  // Services filtered by platform + category + search
+  // Filter services by sub-aba
   const filteredServices = useMemo(() => {
     let result = activePlatform
       ? services.filter((s) => s.platform_id === activePlatform.id)
       : services;
-    if (selectedCategory) {
-      result = result.filter((s) => s.category_id === selectedCategory);
+    if (activeCategory) {
+      result = result.filter((s) => (s.category?.name || "Outros") === activeCategory);
     }
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -102,7 +106,7 @@ export default function CatalogSection() {
       );
     }
     return result;
-  }, [activePlatform, selectedCategory, search, services]);
+  }, [activePlatform, activeCategory, search, services]);
 
   // Selected service details
   const selectedServiceData = useMemo(() => {
@@ -131,9 +135,9 @@ export default function CatalogSection() {
   // Handle platform change
   const handlePlatformChange = useCallback(
     (slug: string) => {
-      setSelectedCategory(null);
       setSelectedService(null);
       setSearch("");
+      setActiveCategory(null);
       setPlatformSlug(slug);
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
@@ -196,6 +200,35 @@ export default function CatalogSection() {
         </div>
       )}
 
+      {/* Sub-abas de categoria */}
+      {!loading && categories.length > 1 && (
+        <div className="flex flex-wrap gap-2 justify-center mb-6">
+          <button
+            onClick={() => { setActiveCategory(null); setSelectedService(null); }}
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
+              !activeCategory
+                ? "bg-[#5e6ad2]/20 text-[#5e6ad2] border border-[#5e6ad2]/30"
+                : "text-slate-400 border border-slate-700/50 hover:border-slate-600"
+            }`}
+          >
+            Todos ({services.filter(s => s.platform_id === activePlatform?.id).length})
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.name}
+              onClick={() => { setActiveCategory(cat.name); setSelectedService(null); }}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
+                activeCategory === cat.name
+                  ? "bg-[#5e6ad2]/20 text-[#5e6ad2] border border-[#5e6ad2]/30"
+                  : "text-slate-400 border border-slate-700/50 hover:border-slate-600"
+              }`}
+            >
+              {cat.name} ({cat.count})
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Search + Filters Row */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         {/* Search */}
@@ -217,23 +250,6 @@ export default function CatalogSection() {
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#191a1b] text-sm text-[#f7f8f8] border border-slate-700/50 placeholder-slate-600 focus:outline-none focus:border-[#5e6ad2]/50 transition-colors"
           />
         </div>
-
-        {/* Category Select */}
-        <select
-          value={selectedCategory ?? ""}
-          onChange={(e) => {
-            setSelectedCategory(e.target.value ? Number(e.target.value) : null);
-            setSelectedService(null);
-          }}
-          className="px-4 py-2.5 rounded-xl bg-[#191a1b] text-sm text-[#f7f8f8] border border-slate-700/50 focus:outline-none focus:border-[#5e6ad2]/50 transition-colors min-w-[160px]"
-        >
-          <option value="">Todas as categorias</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
       </div>
 
       {/* Content: Service List + Description Panel */}
