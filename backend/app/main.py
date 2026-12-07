@@ -102,14 +102,13 @@ async def rate_limit_middleware(request: Request, call_next):
     return response
 
 # ─── CORS (configurável) ──────────────────────────────────────────────
-cors_origins = [o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()]
-
+# allow all origins during development/transição; será restrito depois
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=cors_origins,
+    allow_origins=["*"],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # ─── Trusted Host ─────────────────────────────────────────────────────
