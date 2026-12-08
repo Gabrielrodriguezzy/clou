@@ -98,10 +98,26 @@ export default async function BlogPostPage({ params }: Props) {
               "@type": "Article",
               headline: post.title,
               description: post.excerpt,
-              datePublished: post.date,
-              author: { "@type": "Organization", name: "Clou" },
-              publisher: { "@type": "Organization", name: "Clou", url: baseUrl },
-              url: `${baseUrl}/blog/${params.slug}`,
+              image: post.image,
+              datePublished: `${post.date}T00:00:00-03:00`,
+              dateModified: `${post.dateModified || post.date}T00:00:00-03:00`,
+              author: {
+                "@type": "Person",
+                name: "Clou",
+                url: `${baseUrl}/sobre`,
+              },
+              publisher: {
+                "@type": "Organization",
+                name: "Clou",
+                logo: {
+                  "@type": "ImageObject",
+                  url: `${baseUrl}/logo-clou.png`,
+                },
+              },
+              mainEntityOfPage: {
+                "@type": "WebPage",
+                "@id": `${baseUrl}/blog/${params.slug}`,
+              },
             }} />
           </>
         )}

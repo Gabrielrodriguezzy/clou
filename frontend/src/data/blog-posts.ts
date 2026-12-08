@@ -3,9 +3,11 @@ export interface BlogPost {
   title: string;
   excerpt: string;
   date: string;
+  dateModified?: string;
   category: string;
   readTime: number;
   content: string;
+  image: string;
 }
 
 export const blogPosts: BlogPost[] = [
@@ -15,8 +17,10 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Guia completo com estratégias orgânicas e pagas para aumentar seus seguidores no Instagram. Descubra o que funciona em 2026 e como o algoritmo realmente funciona.",
     date: "2026-07-16",
+    dateModified: "2026-07-16",
     category: "Instagram",
     readTime: 6,
+    image: "https://cloustore.online/blog/instagram-seguidores.jpg",
     content: `## O algoritmo do Instagram em 2026
 
 O Instagram de 2026 é muito diferente do que era há alguns anos. O algoritmo prioriza conteúdos que geram engajamento real nos primeiros minutos após a publicação. Quanto mais rápido você recebe curtidas, comentários e visualizações, mais o algoritmo empurra seu conteúdo para novas pessoas.
@@ -57,8 +61,10 @@ Crescer no Instagram em 2026 exige uma combinação de conteúdo de qualidade, c
     excerpt:
       "Análise honesta sobre comprar seguidores para redes sociais. Entenda os riscos, benefícios e como fazer isso de forma inteligente sem prejudicar seu perfil.",
     date: "2026-07-16",
+    dateModified: "2026-07-16",
     category: "Marketing Digital",
     readTime: 5,
+    image: "https://cloustore.online/blog/comprar-seguidores.jpg",
     content: `## A pergunta que todo criador faz
 
 "Comprar seguidores vale a pena?" Essa é uma das perguntas mais comuns entre quem está começando nas redes sociais. A resposta curta é: **sim, desde que você faça do jeito certo.**
@@ -104,8 +110,10 @@ Comprar seguidores não substitui conteúdo de qualidade, mas é uma ferramenta 
     excerpt:
       "Entenda o que é um SMM Panel, como funciona, quais serviços oferece e por que tantos profissionais de marketing digital usam essa ferramenta para crescer nas redes sociais.",
     date: "2026-07-16",
+    dateModified: "2026-07-16",
     category: "Guia",
     readTime: 4,
+    image: "https://cloustore.online/blog/smm-panel.jpg",
     content: `## O que é um SMM Panel?
 
 SMM Panel significa "Social Media Marketing Panel" — em português, Painel de Marketing de Mídia Social. É uma plataforma que oferece serviços de impulsionamento digital para diversas redes sociais, como Instagram, TikTok, YouTube e Telegram.

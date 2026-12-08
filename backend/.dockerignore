@@ -1,0 +1,52 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Testing & Coverage
+tests/
+pytest.ini
+.coverage
+htmlcov/
+.cache/
+
+# IDE & Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Local data
+*.json
+!app/**/*.json
+
+# Scripts
+seed*.py
+migrate_to_jap.py
+calcular_precos_jap.py
+check_db.py
+fix_categories.py
+verify_migration.py
+reset_providers.py
+seed_mtp.py
+seed_providers.py
+seed_smmoficial.py
