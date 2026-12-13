@@ -44,6 +44,14 @@ async def create_order(
             detail=f"Quantidade deve estar entre {service.min_amount} e {service.max_amount}",
         )
 
+    # Verificar valor mínimo do pedido
+    if service.price * (data.quantity / 1000) < settings.MIN_ORDER_VALUE:
+        min_qty = max(1, int((settings.MIN_ORDER_VALUE / service.price) * 1000))
+        raise HTTPException(
+            status_code=400,
+            detail=f"Valor mínimo do pedido é R$ {settings.MIN_ORDER_VALUE:.2f}. Quantidade mínima: {min_qty}",
+        )
+
     charge = round(service.price * (data.quantity / 1000), 2)
 
     # Verificar saldo

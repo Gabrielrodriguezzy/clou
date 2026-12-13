@@ -16,6 +16,17 @@ import uuid
 router = APIRouter(prefix="/api/deposits", tags=["deposits"])
 
 
+def _calc_bonus(amount: float) -> float:
+    """Calcula bonus de deposito baseado no valor."""
+    if not settings.DEPOSIT_BONUS_ENABLED:
+        return 0.0
+    if amount >= settings.DEPOSIT_BONUS_TIER2_MIN:
+        return round(amount * (settings.DEPOSIT_BONUS_TIER2_PCT / 100), 2)
+    if amount >= settings.DEPOSIT_BONUS_TIER1_MIN:
+        return round(amount * (settings.DEPOSIT_BONUS_TIER1_PCT / 100), 2)
+    return 0.0
+
+
 @router.post("", response_model=DepositResponse, status_code=status.HTTP_201_CREATED)
 async def create_deposit(
     data: DepositCreate,
@@ -173,15 +184,21 @@ async def pix_webhook(
             user = user_result.scalar_one_or_none()
             if user:
                 balance_before = user.balance
-                user.balance = round(user.balance + deposit.net_amount, 2)
+                bonus = _calc_bonus(deposit.amount)
+                credit = round(deposit.net_amount + bonus, 2)
+                user.balance = round(user.balance + credit, 2)
+
+                desc = f"Depósito via Pix - R$ {deposit.amount:.2f}"
+                if bonus:
+                    desc += f" + R$ {bonus:.2f} de bônus"
 
                 tx = Transaction(
                     user_id=user.id,
                     type=TransactionType.DEPOSIT,
-                    amount=deposit.net_amount,
+                    amount=credit,
                     balance_before=balance_before,
                     balance_after=user.balance,
-                    description=f"Depósito via Pix - R$ {deposit.amount:.2f}",
+                    description=desc,
                     reference_type="deposit",
                     reference_id=deposit.id,
                 )
