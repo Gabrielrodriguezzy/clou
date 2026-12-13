@@ -62,6 +62,22 @@ class Settings(BaseSettings):
     SMTP_FROM: str = ""
     SMTP_FROM_NAME: str = "Clou"
 
+    # Pricing
+    MIN_DEPOSIT: float = 5.0
+    MIN_ORDER_VALUE: float = 1.0
+
+    # Deposit bonus
+    DEPOSIT_BONUS_ENABLED: bool = True
+    DEPOSIT_BONUS_TIER1_MIN: float = 30.0
+    DEPOSIT_BONUS_TIER1_PCT: float = 10.0
+    DEPOSIT_BONUS_TIER2_MIN: float = 100.0
+    DEPOSIT_BONUS_TIER2_PCT: float = 15.0
+
+    # Free Trial
+    FREE_TRIAL_ENABLED: bool = True
+    FREE_TRIAL_QTY: int = 10
+    FREE_TRIAL_SERVICE_IDS: str = ""
+
     model_config = {"case_sensitive": True, "extra": "ignore"}
 
 

@@ -23,8 +23,8 @@ async def create_deposit(
     db: AsyncSession = Depends(get_db),
 ):
     try:
-        if data.amount < 1.5:
-            raise HTTPException(status_code=400, detail="Valor mínimo de depósito é R$ 1,50")
+        if data.amount < 5.0:
+            raise HTTPException(status_code=400, detail="Valor mínimo de depósito é R$ 5,00")
 
         fee = round(data.amount * 0.01, 2)
         net_amount = round(data.amount - fee, 2)
