@@ -15,7 +15,8 @@ FROM python:3.12-slim AS runner
 
 # Segurança: não rodar como root
 RUN addgroup --system --gid 1001 app && \
-    adduser --system --uid 1001 app
+    adduser --system --uid 1001 app && \
+    mkdir -p /home/app/.local
 
 WORKDIR /app
 
@@ -26,9 +27,9 @@ COPY --from=builder --chown=app:app /root/.local /home/app/.local
 COPY --chown=app:app backend/app/ app/
 COPY --chown=app:app backend/requirements.txt .
 
-# PATH para pacotes instalados pelo --user
+# PATH + PYTHONPATH para encontrar pacotes instalados com --user
 ENV PATH=/home/app/.local/bin:$PATH \
-    PYTHONPATH=/app \
+    PYTHONPATH=/home/app/.local/lib/python3.12/site-packages:/app \
     PYTHONUNBUFFERED=1
 
 USER app
