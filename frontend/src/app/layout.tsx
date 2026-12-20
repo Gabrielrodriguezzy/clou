@@ -20,26 +20,26 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "Clou — Impulsione suas Redes Sociais",
-    template: "%s",
+    default: "Comprar Seguidores, Curtidas e Visualizações com Pix | Clou",
+    template: "%s | Clou",
   },
   description:
-    "Compre seguidores, curtidas e visualizações para Instagram, TikTok, YouTube e mais. Entrega rápida, pagamento via Pix.",
-  keywords: "seguidores, curtidas, visualizações, instagram, tiktok, youtube, smm panel",
+    "Compre seguidores no Instagram com Pix, entrega em minutos. Seguidores brasileiros, curtidas, visualizações para TikTok, YouTube e mais. Painel SMM com melhor preço.",
+  keywords: "comprar seguidores, comprar curtidas, comprar visualizações, seguidores instagram, painel smm, pix",
   metadataBase: new URL(siteUrl),
   openGraph: {
-    title: "Clou — Impulsione suas Redes Sociais",
+    title: "Comprar Seguidores, Curtidas e Visualizações com Pix | Clou",
     description:
-      "Compre seguidores, curtidas e visualizações para Instagram, TikTok, YouTube e mais. Entrega rápida, pagamento via Pix.",
+      "Compre seguidores no Instagram com Pix, entrega em minutos. Seguidores brasileiros, curtidas, visualizações para TikTok, YouTube e mais. Painel SMM com melhor preço.",
     type: "website",
     locale: "pt_BR",
     siteName: "Clou",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Clou — Impulsione suas Redes Sociais",
+    title: "Comprar Seguidores, Curtidas e Visualizações com Pix | Clou",
     description:
-      "Compre seguidores, curtidas e visualizações para Instagram, TikTok, YouTube e mais. Entrega rápida, pagamento via Pix.",
+      "Compre seguidores no Instagram com Pix, entrega em minutos. Seguidores brasileiros, curtidas, visualizações para TikTok, YouTube e mais.",
   },
   icons: {
     icon: [{ url: "/logo-clou.png", type: "image/png", sizes: "1024x1024" }],
