@@ -23,12 +23,19 @@ interface ServiceData {
 }
 
 async function getService(slug: string) {
-  const api = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+  const apiUrl = "https://clou-backend.onrender.com/api";
   try {
-    const res = await fetch(`${api}/services/by-slug/${slug}`, { next: { revalidate: 60 } });
-    if (!res.ok) return null;
-    return res.json();
-  } catch { return null; }
+    const res = await fetch(`${apiUrl}/services/by-slug/${slug}`, { next: { revalidate: 60 } });
+    if (res.ok) return res.json();
+    // Se falhou 404, tentar com busca por nome
+    const allRes = await fetch(`${apiUrl}/services`, { next: { revalidate: 60 } });
+    if (allRes.ok) {
+      const services = await allRes.json();
+      const found = services.find((s: any) => s.slug === slug || String(s.id) === slug);
+      if (found) return found;
+    }
+  } catch {}
+  return null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -42,12 +49,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogDesc = rc?.description ? rc.description.slice(0, 150) : `Impulsione seu ${service.platform?.name || "perfil"} com ${service.name.toLowerCase()}. Entrega rápida, pagamento via Pix.`;
 
   return {
-    title: `${service.name} — Clou`,
+    title: `${service.name}`,
     description: metaDesc,
     keywords: rc?.keywords?.join(", ") || `${service.name.toLowerCase()}, ${service.platform?.name?.toLowerCase() || ""}, comprar seguidores, curtidas, visualizações, smm panel brasil`,
     alternates: { canonical: `/servico/${params.slug}` },
     openGraph: {
-      title: `${service.name} — Clou`,
+      title: `${service.name}`,
       description: ogDesc,
       url: `/servico/${params.slug}`,
       siteName: "Clou",
