@@ -23,14 +23,28 @@ const nextConfig = {
   output: "standalone",
 
   // ─── Proxy de API ──────────────────────────────────────────────
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: "https://clou-backend.onrender.com/api/:path*",
-      },
-    ];
-  },
+    async rewrites() {
+      return [
+        {
+          source: "/api/:path*",
+          destination: "https://clou-backend.onrender.com/api/:path*",
+        },
+      ];
+    },
+
+    // ─── SEO Redirects (URLs amigáveis → páginas de serviço) ─────
+    async redirects() {
+      return [
+        { source: "/comprar-seguidores-instagram", destination: "/servico/seguidores-brasileiros-", permanent: true },
+        { source: "/comprar-curtidas-instagram", destination: "/servico/curtidas-brasileiras-", permanent: true },
+        { source: "/comprar-seguidores-tiktok", destination: "/servico/tiktok-seguidores--rapido", permanent: true },
+        { source: "/comprar-visualizacoes-reels", destination: "/servico/visualizaes-em-reels-", permanent: true },
+        { source: "/comprar-visualizacoes-instagram", destination: "/servico/visualizaes-em-vdeo-", permanent: true },
+        { source: "/comprar-comentarios-instagram", destination: "/servico/comentrios-personalizados-", permanent: true },
+        { source: "/comprar-curtidas-tiktok", destination: "/servico/tiktok-curtidas--rapido", permanent: true },
+        { source: "/comprar-seguidores-brasileiros", destination: "/servico/seguidores-brasileiros-", permanent: true },
+      ];
+    },
 
   // ─── Imagens ────────────────────────────────────────────────────
   images: {

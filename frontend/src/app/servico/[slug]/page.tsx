@@ -79,10 +79,25 @@ export default async function ServicePage({ params }: Props) {
     },
   } : null;
 
+  // Schema FAQ
+  const faqSchema = rc?.faq && rc.faq.length > 0 ? {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: rc.faq.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  } : null;
+
   return (
     <div className="min-h-screen bg-slate-950">
       <Header />
       {productSchema && <JsonLd data={productSchema} />}
+      {faqSchema && <JsonLd data={faqSchema} />}
       <main className="max-w-6xl mx-auto px-4 py-12">
         {!service ? (
           <div className="text-center py-20">

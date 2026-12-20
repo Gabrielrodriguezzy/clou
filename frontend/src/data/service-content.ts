@@ -322,6 +322,129 @@ const contentMap: Record<string, ServiceContent> = {
     keywords: ["inscritos youtube", "comprar inscritos youtube", "aumentar inscritos youtube", "seguidores youtube", "inscritos youtube refill"],
   },
 
+  // ─── SEO: Páginas Prioritárias ─────────────────────────────────
+  "seguidores-brasileiros-": {
+    description:
+      "Compre seguidores brasileiros para Instagram com pagamento via Pix e entrega em minutos. A partir de R$ 7,71/mil seguidores, com garantia de 30 dias. Perfeito para perfis brasileiros que precisam de crescimento rápido com público local qualificado. Nossos seguidores brasileiros são de contas reais com foto e bio, entregues de forma segura — sem precisar de senha.",
+    benefits: [
+      "Seguidores brasileiros reais — público do Brasil",
+      "Preço a partir de R$ 7,71/mil — melhor custo-benefício",
+      "Entrega rápida — resultados em minutos",
+      "Garantia de 30 dias — reposição gratuita se cair",
+      "Pagamento via Pix — aprovado na hora",
+      "Sem senha — só o link do perfil",
+    ],
+    faq: [
+      { q: "Como comprar seguidores brasileiros no Instagram?", a: "Crie sua conta na Clou, deposite via Pix, escolha o serviço 'Seguidores Brasileiros', cole o link do seu perfil e confirme. A entrega começa em minutos." },
+      { q: "Preço de seguidores brasileiros: quanto custa?", a: "O preço é R$ 7,71 a cada mil seguidores brasileiros. Pedido mínimo de 50 seguidores (R$ 0,38) e máximo de 200.000. Pagamento via Pix." },
+      { q: "Os seguidores brasileiros caem?", a: "Oferecemos garantia de reposição de 30 dias. Se os seguidores caírem dentro desse período, a gente repõe gratuitamente." },
+      { q: "Preciso dar minha senha do Instagram?", a: "Não. Você só precisa informar o link do seu perfil. Nunca pedimos sua senha." },
+      { q: "Quanto tempo leva para receber os seguidores?", a: "A entrega começa em minutos após a confirmação do pedido. O prazo total varia conforme a quantidade, mas a maioria dos pedidos é concluída em até 24h." },
+    ],
+    keywords: ["comprar seguidores brasileiros", "seguidores instagram brasileiros", "comprar seguidores instagram", "seguidores brasil", "comprar seguidores pix", "seguidores brasileiros reais"],
+  },
+  "curtidas-brasileiras-": {
+    description:
+      "Compre curtidas brasileiras para Instagram com pagamento via Pix. A partir de R$ 3,72/mil curtidas, com entrega rápida e garantia de 30 dias. Curtidas de usuários brasileiros dão mais credibilidade ao seu perfil e ajudam o algoritmo do Instagram a impulsionar seu conteúdo organicamente.",
+    benefits: [
+      "Curtidas brasileiras — público local qualificado",
+      "A partir de R$ 3,72/mil curtidas",
+      "Entrega rápida — resultados em minutos",
+      "Garantia de 30 dias de reposição",
+      "Ajuda o algoritmo a impulsionar seu post",
+    ],
+    faq: [
+      { q: "Como comprar curtidas brasileiras no Instagram?", a: "Crie sua conta, deposite via Pix, escolha o serviço de curtidas brasileiras, cole o link do post e confirme. As curtidas começam a chegar em minutos." },
+      { q: "Qual o preço das curtidas brasileiras?", a: "Curtidas brasileiras custam R$ 3,72 a cada mil. Pedido mínimo de 10 curtidas, máximo de 50.000." },
+      { q: "As curtidas brasileiras caem com o tempo?", a: "Oferecemos garantia de reposição de 30 dias. Se caírem dentro desse prazo, repomos sem custo." },
+    ],
+    keywords: ["comprar curtidas brasileiras", "curtidas instagram brasileiras", "comprar curtidas instagram", "curtidas brasil", "engajamento instagram"],
+  },
+  "tiktok-seguidores--rapido": {
+    description:
+      "Compre seguidores para TikTok com entrega rápida a partir de R$ 9,33/mil. Aumente seus seguidores no TikTok de forma segura — sem precisar de senha. Perfeito para criadores que querem crescer no TikTok e melhorar o alcance orgânico dos seus vídeos.",
+    benefits: [
+      "Seguidores TikTok com entrega rápida",
+      "A partir de R$ 9,33/mil seguidores",
+      "Sem senha — apenas o link do perfil",
+      "Pagamento via Pix — aprovado na hora",
+      "Resultados em horas",
+    ],
+    faq: [
+      { q: "Como comprar seguidores no TikTok?", a: "Crie sua conta na Clou, deposite via Pix, escolha o serviço de seguidores TikTok, cole o link do seu perfil e confirme. Simples e rápido." },
+      { q: "Quanto custa comprar seguidores no TikTok?", a: "O preço é R$ 9,33 a cada mil seguidores. Pedido mínimo de 10 seguidores, máximo de 13.000 por pedido." },
+      { q: "Preciso dar minha senha do TikTok?", a: "Não. Apenas o link do seu perfil público." },
+    ],
+    keywords: ["comprar seguidores tiktok", "seguidores tiktok", "aumentar seguidores tiktok", "comprar seguidores tiktok barato", "seguidores tiktok brasil"],
+  },
+  "visualizaes-em-reels-": {
+    description:
+      "Compre visualizações para Reels do Instagram com pagamento via Pix. A partir de R$ 0,48/mil visualizações. Impulsione seus Reels e ajude o algoritmo do Instagram a mostrar seu conteúdo para mais pessoas. Reels com mais visualizações têm maior alcance orgânico.",
+    benefits: [
+      "Visualizações para Reels — a partir de R$ 0,48/mil",
+      "Ajuda o algoritmo a impulsionar seu Reels",
+      "Pagamento via Pix — aprovado na hora",
+      "Quantidade ilimitada — sem teto máximo",
+      "Entrega automática e rápida",
+    ],
+    faq: [
+      { q: "Como comprar visualizações para Reels?", a: "Crie sua conta, deposite via Pix, escolha o serviço de visualizações Reels, cole o link do seu Reels e confirme." },
+      { q: "Qual o preço das visualizações de Reels?", a: "A partir de R$ 0,48 a cada mil visualizações. Pedido mínimo de 100 visualizações." },
+      { q: "As visualizações ajudam no algoritmo?", a: "Sim. O Instagram prioriza Reels com alto engajamento inicial, mostrando para mais usuários." },
+    ],
+    keywords: ["comprar visualizacoes reels", "visualizacoes reels", "impulsionar reels", "comprar views reels", "alcance reels instagram"],
+  },
+  "comentrios-personalizados-": {
+    description:
+      "Compre comentários personalizados para Instagram com pagamento via Pix. A partir de R$ 6,01 cada. Escolha o texto do comentário que aparece no seu post. Ideal para gerar engajamento real e fazer seu post parecer mais natural e movimentado.",
+    benefits: [
+      "Comentários personalizados — você escolhe o texto",
+      "A partir de R$ 6,01 por comentário",
+      "Ajuda a gerar engajamento no post",
+      "Pagamento via Pix",
+      "Entrega rápida",
+    ],
+    faq: [
+      { q: "Como comprar comentários personalizados no Instagram?", a: "Crie sua conta, deposite via Pix, escolha o serviço de comentários personalizados, informe o link do post e o texto desejado." },
+      { q: "Qual o preço dos comentários personalizados?", a: "R$ 6,01 por comentário personalizado. Pedido mínimo de 10 comentários." },
+      { q: "Posso escolher qualquer texto?", a: "Sim. Você informa o texto que deseja e nós publicamos nos comentários do seu post." },
+    ],
+    keywords: ["comprar comentarios instagram", "comentarios personalizados instagram", "comprar comentarios instagram barato", "engajamento instagram comentarios"],
+  },
+  "tiktok-curtidas--rapido": {
+    description:
+      "Compre curtidas para TikTok com entrega rápida a partir de R$ 4,06/mil curtidas. Aumente o engajamento dos seus vídeos no TikTok e melhore sua posição no For You Page. Vídeos com mais curtidas são priorizados pelo algoritmo.",
+    benefits: [
+      "Curtidas TikTok com entrega rápida",
+      "A partir de R$ 4,06/mil curtidas",
+      "Ajuda o algoritmo a impulsionar seu vídeo",
+      "Pagamento via Pix",
+      "Resultados em minutos",
+    ],
+    faq: [
+      { q: "Como comprar curtidas no TikTok?", a: "Crie sua conta, deposite via Pix, escolha o serviço de curtidas TikTok, cole o link do vídeo e confirme." },
+      { q: "Qual o preço das curtidas TikTok?", a: "A partir de R$ 4,06 a cada mil curtidas. Pedido mínimo de 10 curtidas, máximo de 100.000." },
+      { q: "As curtidas caem com o tempo?", a: "Curtidas no TikTok geralmente são estáveis. Entre em contato com o suporte se tiver problemas." },
+    ],
+    keywords: ["comprar curtidas tiktok", "curtidas tiktok", "engajamento tiktok", "likes tiktok", "comprar likes tiktok"],
+  },
+  "visualizaes-em-vdeo-": {
+    description:
+      "Compre visualizações para vídeos do Instagram com pagamento via Pix. A partir de R$ 0,02/mil visualizações — o preço mais baixo do mercado. Ideal para aumentar o alcance dos seus vídeos no feed e stories. Quantidade ilimitada.",
+    benefits: [
+      "Visualizações para vídeos Instagram — a partir de R$ 0,02/mil",
+      "Preço mais baixo do mercado",
+      "Quantidade ilimitada — sem teto",
+      "Pagamento via Pix",
+      "Entrega automática",
+    ],
+    faq: [
+      { q: "Como comprar visualizações para vídeos do Instagram?", a: "Crie sua conta, deposite via Pix, escolha o serviço, cole o link do vídeo e confirme." },
+      { q: "Qual o preço?", a: "A partir de R$ 0,02 a cada mil visualizações — o menor preço do mercado." },
+    ],
+    keywords: ["comprar visualizacoes instagram", "visualizacoes instagram", "views instagram", "aumentar visualizacoes instagram", "comprar views instagram"],
+  },
+
   // ─── Telegram ──────────────────────────────────────────────────
   "visualizacoes-telegram-posts": {
     description:
